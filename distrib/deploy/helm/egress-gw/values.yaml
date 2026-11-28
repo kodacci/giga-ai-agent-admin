@@ -27,6 +27,7 @@ extHttpsServices:
     host: api.giga-ai-agent.test.cloud.ra-tech.pro
     port: 443
     mtls: true
+
   - name: elasticsearch
     host: elasticsearch.ra-tech.pro
     port: 443
