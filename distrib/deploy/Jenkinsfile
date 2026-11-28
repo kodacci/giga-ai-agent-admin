@@ -98,7 +98,7 @@ pipeline {
                             sh 'helm search repo ra-itech --devel'
 
                             sh "helm upgrade --username \$USER --password \$PASS --install --version ${params.version} -n $namespace --set host=$host --set apiHost=$apiHost --wait --timeout=5m --rollback-on-failure giga-ai-agent-admin-egress-gw ra-itech/giga-ai-agent-admin-egress-gw"
-                            sh "helm upgrade --username \$USER --password \$PASS --install --version ${params.version} -n $namespace --set imageTag=$imageTag --set host=$host --set apiHost=$apiHost --wait --timeout=5m --rollback-on-failure giga-ai-agent-admin ra-itech/giga-ai-agent-admin-web-static"
+                            sh "helm upgrade --username \$USER --password \$PASS --install --version ${params.version} -n $namespace --set imageTag=$imageTag --set host=$host --set apiHost=$apiHost --wait --timeout=5m --rollback-on-failure giga-ai-agent-admin-web-static ra-itech/giga-ai-agent-admin-web-static"
                         }
 
                         println 'Deployment finished'
