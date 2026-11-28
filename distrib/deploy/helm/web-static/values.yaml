@@ -8,7 +8,9 @@ global:
     tls_url: https://vault.ra-tech.pro
     host: vault.ra-tech.pro
 
-web_static:
+elasticsearchIndex: giga-ai-agent-admin-test
+
+webStatic:
   requests:
     cpu: 25m
     memory: 128Mi
@@ -21,6 +23,13 @@ web_static:
       memory: 64Mi
     limits:
       cpu: 100m
+      memory: 128Mi
+  fluentbit:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 50m
       memory: 128Mi
 
 egress-gw:

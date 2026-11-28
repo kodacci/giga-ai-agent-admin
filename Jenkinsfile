@@ -162,7 +162,7 @@ pipeline {
             steps {
                 script {
                     WEB_SERVER_IMAGE_TAG = "pro.ra-tech/giga-ai-agent-admin/$DEPLOY_GIT_SCOPE/" +
-                            "web-server:$PROJECT_VERSION-${currentBuild.number}"
+                            "web-server:$PROJECT_VERSION"
 
                     docker.withServer(DOCKER_HOST, 'jenkins-client-cert') {
                         println 'Building image with tag ' + WEB_SERVER_IMAGE_TAG
@@ -189,7 +189,7 @@ pipeline {
                         sh "helm package --app-version $PROJECT_VERSION --version $PROJECT_VERSION --username \$USER --password \$PASS distrib/deploy/helm/web-static"
 
                         sh "curl -v --user \$USER:\$PASS --upload-file ./giga-ai-agent-admin-egress-gw-${PROJECT_VERSION}.tgz -X PUT $NEXUS_HOST/repository/helm/"
-                        sh "curl -v --user \$USER:\$PASS --upload-file ./giga-ai-agent-admin-${PROJECT_VERSION}.tgz -X PUT $NEXUS_HOST/repository/helm/"
+                        sh "curl -v --user \$USER:\$PASS --upload-file ./giga-ai-agent-admin-web-static-${PROJECT_VERSION}.tgz -X PUT $NEXUS_HOST/repository/helm/"
                     }
                 }
             }

@@ -1,6 +1,6 @@
 apiVersion: v2
-name: giga-ai-agent-admin
-description: A Helm chart of giga-ai-agent-admin
+name: giga-ai-agent-admin-web-static
+description: A Helm chart of giga-ai-agent-admin web static
 
 # A chart can be either an 'application' or a 'library' chart.
 #

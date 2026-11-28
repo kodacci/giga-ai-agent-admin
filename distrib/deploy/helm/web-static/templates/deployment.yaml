@@ -26,11 +26,27 @@ spec:
         app.kubernetes.io/component: web-static
         app.kubernetes.io/part-of: giga-ai-agent
         app.network.policy: restricted
-        sidecar.istio.io/proxyCPU: {{ .Values.web_static.istio.requests.cpu }}
-        sidecar.istio.io/proxyCPULimit: {{ .Values.web_static.istio.limits.cpu }}
-        sidecar.istio.io/proxyMemory: {{ .Values.web_static.istio.requests.memory }}
-        sidecar.istio.io/proxyMemoryLimit: {{ .Values.web_static.istio.limits.memory }}
+        sidecar.istio.io/proxyCPU: {{ .Values.webStatic.istio.requests.cpu }}
+        sidecar.istio.io/proxyCPULimit: {{ .Values.webStatic.istio.limits.cpu }}
+        sidecar.istio.io/proxyMemory: {{ .Values.webStatic.istio.requests.memory }}
+        sidecar.istio.io/proxyMemoryLimit: {{ .Values.webStatic.istio.limits.memory }}
     spec:
+      volumes:
+        - name: logs-volume
+          emptyDir:
+            sizeLimit: 70Mi
+        - name: fluentbit-config
+          configMap:
+            name: nginx-fluentbit-config
+            items:
+              - key: fluent-bit.conf
+                path: fluent-bit.conf
+              - key: parsers.conf
+                path: parsers.conf
+        - name: fluentbit-db
+          emptyDir:
+            sizeLimit: 50Mi
+
       containers:
         - name: {{ .Values.global.app }}
           image: {{ .Values.global.registry }}/{{ .Values.imageTag }}
@@ -39,6 +55,9 @@ spec:
               name: web-static
             - containerPort: 8081
               name: health
+          volumeMounts:
+            - mountPath: /logs
+              name: logs-volume
           readinessProbe:
             httpGet:
               port: 8081
@@ -55,10 +74,64 @@ spec:
             failureThreshold: 5
           resources:
             requests:
-              cpu: {{ .Values.web_static.requests.cpu }}
-              memory: {{ .Values.web_static.requests.memory }}
+              cpu: {{ .Values.webStatic.requests.cpu }}
+              memory: {{ .Values.webStatic.requests.memory }}
             limits:
-              cpu: {{ .Values.web_static.limits.cpu }}
-              memory: {{ .Values.web_static.limits.memory }}
+              cpu: {{ .Values.webStatic.limits.cpu }}
+              memory: {{ .Values.webStatic.limits.memory }}
+
+        - name: fluentbit
+          image: fluent/fluent-bit:5.2.1
+          securityContext:
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: {{ .Values.webStatic.fluentbit.requests.cpu }}
+              memory: {{ .Values.webStatic.fluentbit.requests.memory }}
+            limits:
+              cpu: {{ .Values.webStatic.fluentbit.limits.cpu }}
+              memory: {{ .Values.webStatic.fluentbit.limits.memory }}
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          volumeMounts:
+            - mountPath: /logs
+              name: logs-volume
+            - mountPath: /fluent-bit/etc
+              name: fluentbit-config
+              readOnly: true
+            - mountPath: /fluent-bit/db
+              name: fluentbit-db
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 9090
+            initialDelaySeconds: 20
+            periodSeconds: 3
+            failureThreshold: 10
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 9090
+            initialDelaySeconds: 25
+            periodSeconds: 5
+            failureThreshold: 10
+
       imagePullSecrets:
         - name: docker-registry-creds
