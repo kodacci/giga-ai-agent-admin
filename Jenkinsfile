@@ -41,7 +41,7 @@ pipeline {
                                 ).trim()
                         if (!BRANCH_NAME.startsWith('release/')) {
                             def shortCommit = sh(returnStdout: true, script: "git rev-parse --short HEAD").trim()
-                            PROJECT_VERSION = PROJECT_VERSION + '-SNAPSHOT.' + {currentBuild.number} + 'c' + shortCommit
+                            PROJECT_VERSION = PROJECT_VERSION + "-SNAPSHOT.${currentBuild.number}c" + shortCommit
                         }
                         DEPLOY_GIT_SCOPE =
                                 sh(encoding: 'UTF-8', returnStdout: true, script: 'git name-rev --name-only HEAD')
