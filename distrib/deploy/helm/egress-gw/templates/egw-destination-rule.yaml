@@ -1,10 +1,10 @@
 apiVersion: networking.istio.io/v1beta1
 kind: DestinationRule
 metadata:
-  name: egw-destination
+  name: {{ .Values.app }}-egressgw-destination
   namespace: {{ .Values.namespace }}
   labels:
-    app.kubernetes.io/name: egw-destination
+    app.kubernetes.io/name: {{ .Values.app }}-egressgw-destination
     app.kubernetes.io/part-of: giga-ai-agent
     app.kubernetes.io/component: web-static
 spec:
