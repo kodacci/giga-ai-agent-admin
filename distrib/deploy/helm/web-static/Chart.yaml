@@ -1,6 +1,7 @@
 apiVersion: v2
 name: giga-ai-agent-admin-web-static
 description: A Helm chart of giga-ai-agent-admin web static
+icon: https://raw.githubusercontent.com/kodacci/giga-ai-agent-admin/main/assets/favicon.svg
 
 # A chart can be either an 'application' or a 'library' chart.
 #
