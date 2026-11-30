@@ -3,8 +3,6 @@ kind: DestinationRule
 metadata:
   name: {{ .Values.global.app }}-destination
   namespace: {{ .Values.global.namespace }}
-  annotations:
-    argocd.argoproj.io/tracking-id: '{{ .Release.Name }}:networking.istio.io/DestinationRule:{{ .Values.global.namespace }}/{{ .Values.global.app }}-destination'
   labels:
     app.kubernetes.io/name: {{ .Values.global.app }}-destination
     app.kubernetes.io/component: web-static

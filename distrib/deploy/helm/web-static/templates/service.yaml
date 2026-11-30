@@ -3,8 +3,6 @@ kind: Service
 metadata:
   name: {{ .Values.global.app }}-service
   namespace: {{ .Values.global.namespace }}
-  annotations:
-    argocd.argoproj.io/tracking-id: '{{ .Release.Name }}:/Service:{{ .Values.global.namespace }}/{{ .Values.global.app }}-service'
   labels:
     app.kubernetes.io/name: {{ .Values.global.app }}-service
     app.kubernetes.io/part-of: giga-ai-agent

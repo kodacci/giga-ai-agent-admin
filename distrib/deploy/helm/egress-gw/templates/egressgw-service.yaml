@@ -3,8 +3,6 @@ kind: Service
 metadata:
   name: {{ .Values.app }}-egressgw
   namespace: {{ .Values.namespace }}
-  annotations:
-    argocd.argoproj.io/tracking-id: '{{ .Release.Name }}:/Service:{{ .Values.namespace }}/{{ .Values.app }}-egressgw'
   labels:
     app: {{ .Values.app }}-egressgw
     app.kubernetes.io/name: {{ .Values.app }}-egressgw

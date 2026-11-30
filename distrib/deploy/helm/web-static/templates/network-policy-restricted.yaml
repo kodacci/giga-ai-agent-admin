@@ -3,8 +3,6 @@ kind: NetworkPolicy
 metadata:
   name: restricted-network-policy
   namespace: {{ .Values.global.namespace }}
-  annotations:
-    argocd.argoproj.io/tracking-id: '{{ .Release.Name }}:networking.k8s.io/NetworkPolicy:{{ .Values.global.namespace }}/restricted-network-policy'
   labels:
     app.kubernetes.io/part-of: giga-ai-agent
     app.kubernetes.io/component: web-static

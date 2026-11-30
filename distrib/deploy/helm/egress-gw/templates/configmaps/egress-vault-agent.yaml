@@ -3,8 +3,6 @@ kind: ConfigMap
 metadata:
   name: egress-vault-agent
   namespace: {{ .Values.namespace }}
-  annotations:
-    argocd.argoproj.io/tracking-id: '{{ .Release.Name }}:/ConfigMap:{{ .Values.namespace }}/egress-vault-agent'
   labels:
     app.kubernetes.io/name: egress-vault-agent-config
     app.kubernetes.io/part-of: giga-ai-agent
