@@ -6,16 +6,6 @@ def REGISTRY_HOST
 def ESCAPED_JOB_NAME
 def MARKDOWN_ESCAPE_CHARS = ['_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!'] as Set
 
-def generateImageTag(container) {
-    def scope = sh(encoding: 'UTF-8', returnStdout: true, script: 'git name-rev --name-only HEAD')
-            .trim()
-            .tokenize('/')
-            .last()
-            .toLowerCase()
-
-    return 'pro.ra-tech/giga-ai-agent-admin/' + scope + '/' + container + ':latest'
-}
-
 static def removeProtocol(url) {
     return url.substring('https://'.length())
 }
@@ -38,7 +28,6 @@ pipeline {
 
     parameters {
         string(name: 'version', description: 'Application and helm chart version')
-        string(name: 'web_server_image', description: 'Web server with static image tag')
     }
 
     stages {
@@ -81,9 +70,6 @@ pipeline {
                     def namespace = DEPLOY_NAMESPACE
                     def host = WEB_SERVER_HOST
                     def apiHost = API_HOST
-                    def imageTag = params.web_server_image
-                            ? params.web_server_image
-                            : generateImageTag('giga-ai-agent-admin')
 
                     withKubeConfig([credentialsId: 'jenkins-k8s-cert', serverUrl: KUBERNETES_API_URL, namespace: namespace]) {
                         println "Updating helm repo"
@@ -98,7 +84,7 @@ pipeline {
                             sh 'helm search repo ra-itech --devel'
 
                             sh "helm upgrade --username \$USER --password \$PASS --install --version ${params.version} -n $namespace --set host=$host --set apiHost=$apiHost --wait --timeout=5m --rollback-on-failure giga-ai-agent-admin-egress-gw ra-itech/giga-ai-agent-admin-egress-gw"
-                            sh "helm upgrade --username \$USER --password \$PASS --install --version ${params.version} -n $namespace --set imageTag=$imageTag --set host=$host --set apiHost=$apiHost --wait --timeout=5m --rollback-on-failure giga-ai-agent-admin-web-static ra-itech/giga-ai-agent-admin-web-static"
+                            sh "helm upgrade --username \$USER --password \$PASS --install --version ${params.version} -n $namespace --set host=$host --set apiHost=$apiHost --wait --timeout=5m --rollback-on-failure giga-ai-agent-admin-web-static ra-itech/giga-ai-agent-admin-web-static"
                         }
 
                         println 'Deployment finished'
