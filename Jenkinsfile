@@ -161,7 +161,7 @@ pipeline {
             steps {
                 script {
                     WEB_SERVER_IMAGE_TAG = "pro.ra-tech/giga-ai-agent-admin/$DEPLOY_GIT_SCOPE/" +
-                            "web-server:$PROJECT_VERSION"
+                            "web-server:${PROJECT_VERSION.replace('+', '-')}"
 
                     docker.withServer(DOCKER_HOST, 'jenkins-client-cert') {
                         println 'Building image with tag ' + WEB_SERVER_IMAGE_TAG
