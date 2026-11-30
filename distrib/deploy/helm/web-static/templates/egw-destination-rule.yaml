@@ -3,6 +3,8 @@ kind: DestinationRule
 metadata:
   name: egw-destination
   namespace: {{ .Values.global.namespace }}
+  annotations:
+    argocd.argoproj.io/tracking-id: '{{ .Release.Name }}:networking.istio.io/DestinationRule:{{ .Values.global.namespace }}/egw-destination'
   labels:
     app.kubernetes.io/name: egw-destination
     app.kubernetes.io/part-of: giga-ai-agent

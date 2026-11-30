@@ -3,6 +3,8 @@ kind: VirtualService
 metadata:
   name: {{ .Values.global.app }}-rule
   namespace: {{ .Values.global.namespace }}
+  annotations:
+    argocd.argoproj.io/tracking-id: '{{ .Release.Name }}:networking.istio.io/VirtualService:{{ .Values.global.namespace }}/{{ .Values.global.app }}-rule'
   labels:
     app.kubernetes.io/name: {{ .Values.global.app }}-rule
     app.kubernetes.io/part-of: giga-ai-agent

@@ -3,6 +3,8 @@ kind: ConfigMap
 metadata:
   name: nginx-fluentbit-config
   namespace: {{ .Values.global.namespace }}
+  annotations:
+    argocd.argoproj.io/tracking-id: '{{ .Release.Name }}:/ConfigMap:{{ .Values.global.namespace }}/nginx-fluentbit-config'
   labels:
     app.kubernetes.io/name: nginx-fluentbit-config
     app.kubernetes.io/component: web-static

@@ -5,6 +5,8 @@ kind: DestinationRule
 metadata:
   name: {{ $service.name }}
   namespace: {{ $.Values.namespace }}
+  annotations:
+    argocd.argoproj.io/tracking-id: '{{ $.Release.Name }}:networking.istio.io/DestinationRule:{{ $.Values.namespace }}/{{ $service.name }}'
   labels:
     app.kubernetes.io/name: {{ $.Values.app }}-{{ $service.name }}-destination-rule
     app.kubernetes.io/part-of: giga-ai-agent

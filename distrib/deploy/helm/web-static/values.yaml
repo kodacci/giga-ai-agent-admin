@@ -10,6 +10,9 @@ global:
 
 elasticsearchIndex: giga-ai-agent-admin-test
 
+# CI overwrites this with the built web-server image tag before packaging the chart
+imageTag: latest
+
 webStatic:
   requests:
     cpu: 25m
@@ -31,6 +34,13 @@ webStatic:
     limits:
       cpu: 50m
       memory: 128Mi
+  logrotate:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      cpu: 50m
+      memory: 64Mi
 
 egress-gw:
   extHttpsServices:

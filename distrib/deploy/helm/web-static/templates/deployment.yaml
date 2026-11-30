@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: {{ .Values.global.app }}
   namespace: {{ .Values.global.namespace }}
+  annotations:
+    argocd.argoproj.io/tracking-id: '{{ .Release.Name }}:apps/Deployment:{{ .Values.global.namespace }}/{{ .Values.global.app }}'
   labels:
     app.kubernetes.io/name: {{ .Values.global.app }}
     app.kubernetes.io/part-of: giga-ai-agent
@@ -132,6 +134,31 @@ spec:
             initialDelaySeconds: 25
             periodSeconds: 5
             failureThreshold: 10
+
+        - name: logrotate
+          image: blacklabelops/logrotate:1.3
+          # copytruncate (image default) keeps the log inode so fluentbit's tail survives rotation
+          env:
+            - name: LOGS_DIRECTORIES
+              value: /logs
+            - name: LOGROTATE_SIZE
+              value: 10M
+            - name: LOGROTATE_COPIES
+              value: '5'
+            - name: LOGROTATE_COMPRESSION
+              value: compress
+            - name: LOGROTATE_CRONSCHEDULE
+              value: '0 */5 * * * *'
+          volumeMounts:
+            - mountPath: /logs
+              name: logs-volume
+          resources:
+            requests:
+              cpu: {{ .Values.webStatic.logrotate.requests.cpu }}
+              memory: {{ .Values.webStatic.logrotate.requests.memory }}
+            limits:
+              cpu: {{ .Values.webStatic.logrotate.limits.cpu }}
+              memory: {{ .Values.webStatic.logrotate.limits.memory }}
 
       imagePullSecrets:
         - name: docker-registry-creds

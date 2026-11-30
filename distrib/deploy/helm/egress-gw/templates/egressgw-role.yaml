@@ -3,6 +3,8 @@ kind: Role
 metadata:
   name: {{ .Values.app }}-egressgw-sds
   namespace: {{ .Values.namespace }}
+  annotations:
+    argocd.argoproj.io/tracking-id: '{{ .Release.Name }}:rbac.authorization.k8s.io/Role:{{ .Values.namespace }}/{{ .Values.app }}-egressgw-sds'
   labels:
     app: {{ .Values.app }}-egressgw
     app.kubernetes.io/name: {{ .Values.app }}-egressgw

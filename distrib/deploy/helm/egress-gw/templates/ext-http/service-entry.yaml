@@ -5,6 +5,8 @@ kind: ServiceEntry
 metadata:
   name: {{ $service.name }}
   namespace: {{ $.Values.namespace }}
+  annotations:
+    argocd.argoproj.io/tracking-id: '{{ $.Release.Name }}:networking.istio.io/ServiceEntry:{{ $.Values.namespace }}/{{ $service.name }}'
   labels:
     app.kubernetes.io/name: {{ $.Values.app }}-{{ $service.name }}-service-entry
     app.kubernetes.io/part-of: giga-ai-agent

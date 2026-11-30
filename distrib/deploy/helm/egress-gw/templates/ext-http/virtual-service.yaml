@@ -5,6 +5,8 @@ kind: VirtualService
 metadata:
   name: {{ $service.name }}-rule
   namespace: {{ $.Values.namespace }}
+  annotations:
+    argocd.argoproj.io/tracking-id: '{{ $.Release.Name }}:networking.istio.io/VirtualService:{{ $.Values.namespace }}/{{ $service.name }}-rule'
   labels:
     app.kubernetes.io/name: {{ $.Values.app }}-{{ $service.name }}-virtual-service
     app.kubernetes.io/part-of: giga-ai-agent

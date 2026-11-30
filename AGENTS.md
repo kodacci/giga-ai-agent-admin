@@ -1,6 +1,8 @@
 # AGENTS.md
 
-Admin panel SPA for Giga AI Agent. TypeScript + React 19, React Router 8, Ant Design 6 (dark theme), Tailwind CSS 4, bundled with webpack + Babel — **no `tsc` emit**, types are stripped by Babel, so `npm run typecheck` is the only type verification.
+This file provides guidance to the AI agent when working with code in this repository.
+
+Admin panel SPA for Giga AI Agent. TypeScript + React 19, React Router 8, Ant Design 6 (dark theme), TanStack Query 5, Tailwind CSS 4, bundled with webpack + Babel — **no `tsc` emit**, types are stripped by Babel, so `npm run typecheck` is the only type verification.
 
 ## Commands
 
@@ -16,16 +18,16 @@ npm test             # jest with coverage, enforces 90/90/90/80 thresholds
 npm test -- src/app/App.test.tsx --coverage=false   # single test file
 ```
 
-CI (`Jenkinsfile`) runs this exact order, all must pass: `pretty -> lint -> typecheck -> test -> build`. Local verification should follow the same order.
+CI (`Jenkinsfile`) runs this exact order, all must pass: `pretty -> lint -> typecheck -> test -> build`. Local verification should follow the same order — `/verify` runs the full sequence.
 
 Run tests via `npm test`, never bare `npx jest`: react-router v8 is ESM-only and uses `import.meta`, which Babel can't transpile. The npm script sets `NODE_OPTIONS=--experimental-vm-modules` so Node loads it natively.
 
 ## Architecture
 
 - `src/index.tsx` mounts `<App />` into `#root` (template `assets/index.ejs`).
-- `src/app/` — `App.tsx` (antd `ConfigProvider` theme + `BrowserRouter`), `AppRouter.tsx` (route table).
+- `src/app/` — `App.tsx` (antd `ConfigProvider` theme + `BrowserRouter`), `AppContext.tsx` (StrictMode + `QueryClientProvider` + `ApiContext`), `AppRouter.tsx` (route table).
 - `src/components/` — Atomic Design (`atoms/`, …, `pages/`); pages compose layout atoms like `AppLayout`.
-- `src/api/`, `src/services/`, `src/hooks/`, `src/context/`, `src/stores/` are currently **empty placeholders** (`.gitkeep` only).
+- `src/api/` (HttpClient / FetchHttpClient, models, types), `src/hooks/` (`useApi`, `useApiQuery`, `useNotification`, `useOnApiError`), `src/context/` (`ApiContext`) hold the API layer — fetch data through these, not ad-hoc `fetch`. `src/services/` and `src/stores/` are still empty placeholders (`.gitkeep` only).
 - Backend is reached only through relative `/api/...` paths — proxied by the webpack dev server locally and by nginx (`distrib/nginx.conf`) in production. Never hardcode absolute API URLs.
 
 ### Path aliases: three files, not two
@@ -48,7 +50,7 @@ Run tests via `npm test`, never bare `npx jest`: react-router v8 is ESM-only and
 - Explicit function return types required (`@typescript-eslint/explicit-function-return-type`).
 - Components: `export const X: FC<Props> = (...): ReactNode => ...`, named exports, no `React` import for JSX.
 - Unused args must be prefixed `_`. `curly`, `prefer-const`, `prefer-readonly` are errors.
-- The TanStack Query ESLint plugin is configured, but `@tanstack/react-query` is not yet a dependency.
+- The TanStack Query ESLint plugin is active; server state goes through `useApiQuery` / react-query, not manual effect-based fetching.
 
 ## Workflow
 
@@ -58,6 +60,6 @@ Run tests via `npm test`, never bare `npx jest`: react-router v8 is ESM-only and
 
 ## Deployment (context, not usually touched from code sessions)
 
-`Dockerfile` serves the static bundle via nginx (`:8080` app, `:8081` `/health`). Main `Jenkinsfile` builds and uploads to Nexus, then triggers `distrib/deploy/Jenkinsfile`, which renders Jinja2 k8s/Istio templates in `distrib/templates/` with `distrib/deploy/{test-,}vars.yaml`. `release/*` → prod namespace; everything else → test (https://admin.giga-ai-agent.test.cloud.ra-tech.pro).
+`Dockerfile` serves the static bundle via nginx (`:8080` app, `:8081` `/health`), with fluentbit (ships `/logs/access.log` to Elasticsearch) and logrotate (copytruncate, env-configured `blacklabelops/logrotate` image) sidecars sharing the `/logs` emptyDir. Main `Jenkinsfile` uploads a zip to Nexus, builds/pushes the docker image, packages the Helm charts in `distrib/deploy/helm/{egress-gw,web-static}`, then triggers CD (`distrib/deploy/Jenkinsfile`), which runs `helm upgrade --install` with `--set host/apiHost`. `release/*` → prod namespace; everything else → test (https://admin.giga-ai-agent.test.cloud.ra-tech.pro).
 
 `build/`, `coverage/` are gitignored generated artifacts — never edit or commit them.

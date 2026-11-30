@@ -3,6 +3,8 @@ kind: Gateway
 metadata:
   name: {{ .Values.app }}-egress-gateway
   namespace: {{ .Values.namespace }}
+  annotations:
+    argocd.argoproj.io/tracking-id: '{{ .Release.Name }}:networking.istio.io/Gateway:{{ .Values.namespace }}/{{ .Values.app }}-egress-gateway'
   labels:
     app.kubernetes.io/name: {{ .Values.app }}-egress-gateway
     app.kubernetes.io/part-of: giga-ai-agent

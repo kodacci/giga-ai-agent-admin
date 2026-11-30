@@ -180,6 +180,8 @@ pipeline {
         stage('Package and add helm chart') {
             steps {
                 script {
+                    sh "sed -i 's|^imageTag:.*|imageTag: ${WEB_SERVER_IMAGE_TAG}|' distrib/deploy/helm/web-static/values.yaml"
+
                     withCredentials([usernamePassword(
                             credentialsId: 'vault-nexus-deployer',
                             usernameVariable: 'USER',
