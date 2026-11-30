@@ -1,14 +1,6 @@
 def DEPLOY_GIT_SCOPE
-def DEPLOY_NAMESPACE
-def WEB_SERVER_HOST
-def API_HOST
-def REGISTRY_HOST
 def ESCAPED_JOB_NAME
 def MARKDOWN_ESCAPE_CHARS = ['_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!'] as Set
-
-static def removeProtocol(url) {
-    return url.substring('https://'.length())
-}
 
 def escapeMd(input, escapeChars) {
     def builder = new StringBuilder()
@@ -43,52 +35,10 @@ pipeline {
             }
         }
 
-        stage('Determine stand specific params') {
+        stage('Deploy') {
             steps {
                 script {
-                    if (BRANCH_NAME.startsWith('release/')) {
-                        DEPLOY_NAMESPACE = 'giga-ai-agent-admin'
-                        WEB_SERVER_HOST = 'admin.giga-ai-agent.cloud.ra-tech.pro'
-                        API_HOST = 'api.giga-ai-agent.cloud.ra-tech.pro'
-                        REGISTRY_HOST = removeProtocol(DOCKER_REGISTRY_HOST)
-                    } else {
-                        DEPLOY_NAMESPACE = 'giga-ai-agent-admin-test'
-                        WEB_SERVER_HOST = 'admin.giga-ai-agent.test.cloud.ra-tech.pro'
-                        API_HOST = 'api.giga-ai-agent.test.cloud.ra-tech.pro'
-                        REGISTRY_HOST = removeProtocol(SNAPSHOTS_DOCKER_REGISTRY_HOST)
-                    }
-
-                    println "Namespace to deploy web server: $DEPLOY_NAMESPACE"
-                    println "Web server host: $WEB_SERVER_HOST"
-                }
-            }
-        }
-
-        stage('Deploy to k8s') {
-            steps {
-                script {
-                    def namespace = DEPLOY_NAMESPACE
-                    def host = WEB_SERVER_HOST
-                    def apiHost = API_HOST
-
-                    withKubeConfig([credentialsId: 'jenkins-k8s-cert', serverUrl: KUBERNETES_API_URL, namespace: namespace]) {
-                        println "Updating helm repo"
-
-                        withCredentials([usernamePassword(
-                                credentialsId: 'vault-nexus-deployer',
-                                usernameVariable: 'USER',
-                                passwordVariable: 'PASS'
-                        )]) {
-                            sh "helm repo add ra-itech $NEXUS_HOST/repository/helm --force-update --username \$USER --password \$PASS"
-                            sh 'helm repo update ra-itech'
-                            sh 'helm search repo ra-itech --devel'
-
-                            sh "helm upgrade --username \$USER --password \$PASS --install --version ${params.version} -n $namespace --set host=$host --set apiHost=$apiHost --wait --timeout=5m --rollback-on-failure giga-ai-agent-admin-egress-gw ra-itech/giga-ai-agent-admin-egress-gw"
-                            sh "helm upgrade --username \$USER --password \$PASS --install --version ${params.version} -n $namespace --set host=$host --set apiHost=$apiHost --wait --timeout=5m --rollback-on-failure giga-ai-agent-admin-web-static ra-itech/giga-ai-agent-admin-web-static"
-                        }
-
-                        println 'Deployment finished'
-                    }
+                    println "Deployment is managed by ArgoCD; charts ${params.version} are published to Nexus by CI."
                 }
             }
         }

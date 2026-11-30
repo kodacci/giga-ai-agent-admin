@@ -60,6 +60,6 @@ Run tests via `npm test`, never bare `npx jest`: react-router v8 is ESM-only and
 
 ## Deployment (context, not usually touched from code sessions)
 
-`Dockerfile` serves the static bundle via nginx (`:8080` app, `:8081` `/health`), with fluentbit (ships `/logs/access.log` to Elasticsearch) and logrotate (copytruncate, env-configured `blacklabelops/logrotate` image) sidecars sharing the `/logs` emptyDir. Main `Jenkinsfile` uploads a zip to Nexus, builds/pushes the docker image, packages the Helm charts in `distrib/deploy/helm/{egress-gw,web-static}`, then triggers CD (`distrib/deploy/Jenkinsfile`), which runs `helm upgrade --install` with `--set host/apiHost`. `release/*` → prod namespace; everything else → test (https://admin.giga-ai-agent.test.cloud.ra-tech.pro).
+`Dockerfile` serves the static bundle via nginx (`:8080` app, `:8081` `/health`), with fluentbit (ships `/logs/access.log` to Elasticsearch) and logrotate (copytruncate, env-configured `blacklabelops/logrotate` image) sidecars sharing the `/logs` emptyDir. Main `Jenkinsfile` uploads a zip to Nexus, builds/pushes the docker image, packages the Helm charts in `distrib/deploy/helm/{egress-gw,web-static}` (baking the built image tag into web-static's `values.yaml`). Deploys are managed by ArgoCD from the published charts — the CD job (`distrib/deploy/Jenkinsfile`) no longer runs helm. `release/*` → prod namespace; everything else → test (https://admin.giga-ai-agent.test.cloud.ra-tech.pro).
 
 `build/`, `coverage/` are gitignored generated artifacts — never edit or commit them.
