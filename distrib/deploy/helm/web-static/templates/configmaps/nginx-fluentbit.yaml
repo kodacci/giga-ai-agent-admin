@@ -20,7 +20,7 @@ data:
       Parsers_File            /fluent-bit/etc/parsers.conf
       log_level               info
 
-    [ INPUT ]
+    [INPUT]
       Name              tail
       Tag               web-static.*
       Path              /logs/*.log
