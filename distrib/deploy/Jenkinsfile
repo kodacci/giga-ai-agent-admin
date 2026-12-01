@@ -1,6 +1,6 @@
 def DEPLOY_GIT_SCOPE
 def ESCAPED_JOB_NAME
-def ARGOCD_URL = 'https://argocd.cloud.ra-tech.pro'
+def ARGOCD_SERVER = 'argocd.cloud.ra-tech.pro'
 def MARKDOWN_ESCAPE_CHARS = ['_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!'] as Set
 
 def escapeMd(input, escapeChars) {
@@ -43,9 +43,9 @@ pipeline {
 
                     withCredentials([string(credentialsId: 'argocd-api-token', variable: 'ARGOCD_AUTH_TOKEN')]) {
                         println "Deploying $app via ArgoCD (chart ${params.version})"
-                        sh "argocd app get $app --server $ARGOCD_URL --grpc-web --hard-refresh"
-                        sh "argocd app sync $app --server $ARGOCD_URL --grpc-web --prune"
-                        sh "argocd app wait $app --server $ARGOCD_URL --grpc-web --health --sync --timeout 300"
+                        sh "argocd app get $app --server $ARGOCD_SERVER --grpc-web --hard-refresh"
+                        sh "argocd app sync $app --server $ARGOCD_SERVER --grpc-web --prune"
+                        sh "argocd app wait $app --server $ARGOCD_SERVER --grpc-web --health --sync --timeout 300"
 
                         println 'Deployment finished'
                     }
