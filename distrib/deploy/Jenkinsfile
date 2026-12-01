@@ -45,7 +45,7 @@ pipeline {
                         println "Deploying $app via ArgoCD (chart ${params.version})"
                         sh "argocd app get $app --server $ARGOCD_SERVER --grpc-web --hard-refresh"
                         sh "argocd app sync $app --server $ARGOCD_SERVER --grpc-web --prune --revisions ${params.version} --revisions ${params.version} --source-positions 1 --source-positions 2"
-                        sh "argocd app wait $app --server $ARGOCD_SERVER --grpc-web --health --sync --timeout 300"
+                        sh "argocd app wait $app --server $ARGOCD_SERVER --grpc-web --health --sync --timeout 600"
 
                         println 'Deployment finished'
                     }
