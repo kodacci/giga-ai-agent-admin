@@ -44,7 +44,7 @@ pipeline {
                     withCredentials([string(credentialsId: 'argocd-api-token', variable: 'ARGOCD_AUTH_TOKEN')]) {
                         println "Deploying $app via ArgoCD (chart ${params.version})"
                         sh "argocd app get $app --server $ARGOCD_SERVER --grpc-web --hard-refresh"
-                        sh "argocd app sync $app --server $ARGOCD_SERVER --grpc-web --prune"
+                        sh "argocd app sync $app --server $ARGOCD_SERVER --grpc-web --prune --revision ${params.version}"
                         sh "argocd app wait $app --server $ARGOCD_SERVER --grpc-web --health --sync --timeout 300"
 
                         println 'Deployment finished'
