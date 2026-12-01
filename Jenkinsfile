@@ -40,7 +40,7 @@ pipeline {
                                         script: 'node -e "const pkg = require(\'./package.json\'); console.log(pkg.version)"'
                                 ).trim()
                         if (!BRANCH_NAME.startsWith('release/')) {
-                            PROJECT_VERSION = PROJECT_VERSION + "-SNAPSHOT+${currentBuild.number}"
+                            PROJECT_VERSION = PROJECT_VERSION + "-SNAPSHOT.${currentBuild.number}"
                         }
                         DEPLOY_GIT_SCOPE =
                                 sh(encoding: 'UTF-8', returnStdout: true, script: 'git name-rev --name-only HEAD')
