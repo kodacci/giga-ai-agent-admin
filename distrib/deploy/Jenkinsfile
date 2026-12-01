@@ -1,5 +1,6 @@
 def DEPLOY_GIT_SCOPE
 def ESCAPED_JOB_NAME
+def ARGOCD_URL = 'https://argocd.cloud.ra-tech.pro'
 def MARKDOWN_ESCAPE_CHARS = ['_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!'] as Set
 
 def escapeMd(input, escapeChars) {
@@ -38,7 +39,33 @@ pipeline {
         stage('Deploy') {
             steps {
                 script {
-                    println "Deployment is managed by ArgoCD; charts ${params.version} are published to Nexus by CI."
+                    def app = BRANCH_NAME.startsWith('release/') ? 'giga-ai-agent-admin' : 'giga-ai-agent-admin-test'
+
+                    withCredentials([string(credentialsId: 'argocd-api-token', variable: 'ARGOCD_TOKEN')]) {
+                        println "Refreshing ArgoCD app $app to pick up chart ${params.version}"
+                        sh "curl -sS --fail-with-body -H \"Authorization: Bearer \$ARGOCD_TOKEN\" '$ARGOCD_URL/api/v1/applications/$app?refresh=hard' > /dev/null"
+
+                        println "Triggering sync of $app"
+                        sh "curl -sS --fail-with-body -X POST -H \"Authorization: Bearer \$ARGOCD_TOKEN\" -H 'Content-Type: application/json' -d '{\"prune\":true}' '$ARGOCD_URL/api/v1/applications/$app/sync' > /dev/null"
+
+                        def deadline = System.currentTimeMillis() + 300000
+                        while (true) {
+                            def resp = sh(returnStdout: true, script: "curl -sS --fail-with-body -H \"Authorization: Bearer \$ARGOCD_TOKEN\" '$ARGOCD_URL/api/v1/applications/$app'").trim()
+                            def status = new groovy.json.JsonSlurper().parseText(resp).status
+                            def sync = status?.sync?.status
+                            def health = status?.health?.status
+                            echo "ArgoCD $app: sync=$sync health=$health"
+                            if (sync == 'Synced' && health == 'Healthy') {
+                                break
+                            }
+                            if (System.currentTimeMillis() > deadline) {
+                                error("ArgoCD sync of $app timed out: sync=$sync health=$health")
+                            }
+                            sleep 5
+                        }
+
+                        println 'Deployment finished'
+                    }
                 }
             }
         }
