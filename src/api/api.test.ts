@@ -16,4 +16,19 @@ describe('api', () => {
     expect(gigaApi.listModels.queryKey).toEqual(['models'])
     expect(gigaApi.listModels.queryFn).toBeInstanceOf(Function)
   })
+
+  it('aggregates the sources and recalculation apis into the agent api surface', () => {
+    const gigaApi = api(httpClient)
+
+    expect(gigaApi.listSources.queryKey).toEqual(['sources'])
+    expect(gigaApi.listSources.queryFn).toBeInstanceOf(Function)
+    expect(gigaApi.enqueueRecalculation.mutationKey).toEqual([
+      'recalculation-enqueue',
+    ])
+    expect(gigaApi.enqueueRecalculation.mutationFn).toBeInstanceOf(Function)
+    expect(gigaApi.getRecalculationTask(7).queryKey).toEqual([
+      'recalculation-task',
+      7,
+    ])
+  })
 })

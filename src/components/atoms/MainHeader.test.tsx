@@ -11,6 +11,7 @@ const renderAt = (path: string): HTMLElement => {
       <MainHeader />
       <Routes>
         <Route index element={<div>home content</div>} />
+        <Route path="sources" element={<div>sources content</div>} />
       </Routes>
     </MemoryRouter>
   )
@@ -41,5 +42,31 @@ describe('MainHeader', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: 'Models' }))
 
     expect(screen.getByText('home content')).toBeInTheDocument()
+  })
+
+  it('renders the Sources navigation entry', () => {
+    renderAt('/')
+
+    expect(
+      screen.getByRole('menuitem', { name: 'Sources' })
+    ).toBeInTheDocument()
+  })
+
+  it('marks Sources active on the sources route', () => {
+    const container = renderAt('/sources')
+
+    expect(
+      container.querySelector('.ant-menu-item-selected')
+    ).toHaveTextContent('Sources')
+  })
+
+  it('navigates to the sources section on click without a reload', async () => {
+    renderAt('/')
+
+    expect(screen.queryByText('sources content')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Sources' }))
+
+    expect(screen.getByText('sources content')).toBeInTheDocument()
   })
 })

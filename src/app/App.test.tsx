@@ -18,6 +18,7 @@ const setFetch = (mock: typeof fetch): void => {
 afterEach(() => {
   jest.restoreAllMocks()
   delete (globalThis as { fetch?: typeof fetch }).fetch
+  window.history.pushState({}, '', '/')
 })
 
 describe('App', () => {
@@ -32,5 +33,28 @@ describe('App', () => {
 
     expect(await screen.findByText(MODEL)).toBeInTheDocument()
     expect(screen.getByText('Chat models')).toBeInTheDocument()
+  })
+
+  it('renders the sources page inside the shell on a direct /sources load', async () => {
+    window.history.pushState({}, '', '/sources')
+    setFetch(
+      jest.fn<typeof fetch>(() =>
+        Promise.resolve(
+          jsonResponse(200, {
+            sources: [{ id: 5, name: 'Книга о Java', tags: ['java'] }],
+          })
+        )
+      )
+    )
+
+    render(<App />)
+
+    expect(await screen.findByText('Книга о Java')).toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitem', { name: 'Sources' })
+    ).toBeInTheDocument()
+    expect(document.querySelector('.ant-menu-item-selected')).toHaveTextContent(
+      'Sources'
+    )
   })
 })

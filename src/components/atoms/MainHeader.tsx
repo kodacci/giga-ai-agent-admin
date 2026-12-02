@@ -5,7 +5,10 @@ import { Header } from 'antd/es/layout/layout'
 import { useLocation, useNavigate } from 'react-router'
 import { BrandIcon } from './BrandIcon'
 
-const items: MenuProps['items'] = [{ key: '/', label: 'Models' }]
+const items: MenuProps['items'] = [
+  { key: '/', label: 'Models' },
+  { key: '/sources', label: 'Sources' },
+]
 
 export const MainHeader: FC = (): ReactNode => {
   const location = useLocation()
