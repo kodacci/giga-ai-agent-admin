@@ -26,12 +26,6 @@ pipeline {
     }
 
     stages {
-        when {
-            not {
-                branch 'docs/*'
-            }
-        }
-
         stage('Determine version') {
             steps {
                 script {

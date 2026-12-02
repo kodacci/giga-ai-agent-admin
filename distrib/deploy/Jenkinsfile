@@ -23,12 +23,6 @@ pipeline {
         string(name: 'version', description: 'Application and helm chart version')
     }
 
-    when {
-        not {
-            branch 'docs/*'
-        }
-    }
-
     stages {
         stage('Determine git scope') {
             steps {
