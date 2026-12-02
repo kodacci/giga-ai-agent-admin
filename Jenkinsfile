@@ -40,7 +40,8 @@ pipeline {
                                         script: 'node -e "const pkg = require(\'./package.json\'); console.log(pkg.version)"'
                                 ).trim()
                         if (!BRANCH_NAME.startsWith('release/')) {
-                            PROJECT_VERSION = PROJECT_VERSION + "-SNAPSHOT.${currentBuild.number}"
+                            def shortCommit = sh(returnStdout: true, script: 'git rev-parse --short HEAD').trim()
+                            PROJECT_VERSION = PROJECT_VERSION + "-SNAPSHOT.${new Date().format('yyyyMMddHHmmss')}c${shortCommit}"
                         }
                         DEPLOY_GIT_SCOPE =
                                 sh(encoding: 'UTF-8', returnStdout: true, script: 'git name-rev --name-only HEAD')
