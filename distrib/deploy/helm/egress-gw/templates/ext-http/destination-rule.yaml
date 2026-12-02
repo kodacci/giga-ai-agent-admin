@@ -1,4 +1,4 @@
-{{- range $service := .Values.extHttpsServices -}}
+{{- range $service := .Values.extHttpsServices }}
 ---
 apiVersion: networking.istio.io/v1beta1
 kind: DestinationRule
@@ -16,16 +16,16 @@ spec:
       - port:
           number: {{ $service.port }}
         tls:
-          {{- if $service.mtls }}
+        {{- if $service.mtls }}
           mode: MUTUAL
           sni: {{ $service.host }}
           clientCertificate: /tls/client.pem
           privateKey: /tls/key.pem
           caCertificates: /tls/ca.pem
-          {{- else }}
+        {{- else }}
           mode: SIMPLE
           sni: {{ $service.host }}
-          {{- end }}
+        {{- end }}
   workloadSelector:
     matchLabels:
       istio: {{ $.Values.namespace }}-egressgateway

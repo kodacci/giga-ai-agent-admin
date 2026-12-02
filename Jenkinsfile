@@ -40,8 +40,8 @@ pipeline {
                                         script: 'node -e "const pkg = require(\'./package.json\'); console.log(pkg.version)"'
                                 ).trim()
                         if (!BRANCH_NAME.startsWith('release/')) {
-                            def shortCommit = sh(returnStdout: true, script: "git rev-parse --short HEAD").trim()
-                            PROJECT_VERSION = PROJECT_VERSION + '-SNAPSHOT.' + shortCommit
+                            def shortCommit = sh(returnStdout: true, script: 'git rev-parse --short HEAD').trim()
+                            PROJECT_VERSION = PROJECT_VERSION + "-SNAPSHOT.${new Date().format('yyyyMMddHHmmss')}c${shortCommit}"
                         }
                         DEPLOY_GIT_SCOPE =
                                 sh(encoding: 'UTF-8', returnStdout: true, script: 'git name-rev --name-only HEAD')
@@ -162,7 +162,7 @@ pipeline {
             steps {
                 script {
                     WEB_SERVER_IMAGE_TAG = "pro.ra-tech/giga-ai-agent-admin/$DEPLOY_GIT_SCOPE/" +
-                            "web-server:$PROJECT_VERSION-${currentBuild.number}"
+                            "web-server:${PROJECT_VERSION}"
 
                     docker.withServer(DOCKER_HOST, 'jenkins-client-cert') {
                         println 'Building image with tag ' + WEB_SERVER_IMAGE_TAG
@@ -180,6 +180,8 @@ pipeline {
         stage('Package and add helm chart') {
             steps {
                 script {
+                    sh "sed -i 's|^imageTag:.*|imageTag: ${WEB_SERVER_IMAGE_TAG}|' distrib/deploy/helm/web-static/values.yaml"
+
                     withCredentials([usernamePassword(
                             credentialsId: 'vault-nexus-deployer',
                             usernameVariable: 'USER',
@@ -189,7 +191,7 @@ pipeline {
                         sh "helm package --app-version $PROJECT_VERSION --version $PROJECT_VERSION --username \$USER --password \$PASS distrib/deploy/helm/web-static"
 
                         sh "curl -v --user \$USER:\$PASS --upload-file ./giga-ai-agent-admin-egress-gw-${PROJECT_VERSION}.tgz -X PUT $NEXUS_HOST/repository/helm/"
-                        sh "curl -v --user \$USER:\$PASS --upload-file ./giga-ai-agent-admin-${PROJECT_VERSION}.tgz -X PUT $NEXUS_HOST/repository/helm/"
+                        sh "curl -v --user \$USER:\$PASS --upload-file ./giga-ai-agent-admin-web-static-${PROJECT_VERSION}.tgz -X PUT $NEXUS_HOST/repository/helm/"
                     }
                 }
             }
@@ -203,7 +205,6 @@ pipeline {
                             job: "Giga AI Agent Admin CD/$path",
                             wait: false,
                             parameters: [
-                                    string(name: 'web_server_image', value: WEB_SERVER_IMAGE_TAG),
                                     string(name: 'version', value: PROJECT_VERSION)
                             ]
                     )
