@@ -16,5 +16,5 @@ operations:
 
   archive:
     guidance:
-      - Check build and deploy for PR to main with changes succeeded
+      - Check build and deploy (CI/CD) for PR to main with changes succeeded
       - Checkout main, fetch and pull changes from git after archiving
