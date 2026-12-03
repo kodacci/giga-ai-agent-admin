@@ -12,6 +12,7 @@ const renderAt = (path: string): HTMLElement => {
       <Routes>
         <Route index element={<div>home content</div>} />
         <Route path="sources" element={<div>sources content</div>} />
+        <Route path="playground" element={<div>playground content</div>} />
       </Routes>
     </MemoryRouter>
   )
@@ -68,5 +69,31 @@ describe('MainHeader', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: 'Sources' }))
 
     expect(screen.getByText('sources content')).toBeInTheDocument()
+  })
+
+  it('renders the Playground navigation entry', () => {
+    renderAt('/')
+
+    expect(
+      screen.getByRole('menuitem', { name: 'Playground' })
+    ).toBeInTheDocument()
+  })
+
+  it('marks Playground active on the playground route', () => {
+    const container = renderAt('/playground')
+
+    expect(
+      container.querySelector('.ant-menu-item-selected')
+    ).toHaveTextContent('Playground')
+  })
+
+  it('navigates to the playground section on click without a reload', async () => {
+    renderAt('/')
+
+    expect(screen.queryByText('playground content')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Playground' }))
+
+    expect(screen.getByText('playground content')).toBeInTheDocument()
   })
 })

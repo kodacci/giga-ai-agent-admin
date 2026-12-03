@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router'
 import { AppShell } from '@components/atoms/AppShell'
 import { ModelsPage } from '@components/pages/ModelsPage'
 import { SourcesPage } from '@components/pages/SourcesPage'
+import { PlaygroundPage } from '@components/pages/PlaygroundPage'
 
 export const AppRouter: FC = (): ReactNode => {
   return (
@@ -10,6 +11,7 @@ export const AppRouter: FC = (): ReactNode => {
       <Route element={<AppShell />}>
         <Route index element={<ModelsPage />} />
         <Route path="sources" element={<SourcesPage />} />
+        <Route path="playground" element={<PlaygroundPage />} />
       </Route>
     </Routes>
   )

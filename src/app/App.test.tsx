@@ -57,4 +57,25 @@ describe('App', () => {
       'Sources'
     )
   })
+
+  it('renders the playground page inside the shell on a direct /playground load', async () => {
+    window.history.pushState({}, '', '/playground')
+    setFetch(
+      jest.fn<typeof fetch>(() =>
+        Promise.resolve(jsonResponse(200, { models: [MODEL] }))
+      )
+    )
+
+    render(<App />)
+
+    expect(
+      await screen.findByRole('tab', { name: 'Ask the model' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitem', { name: 'Playground' })
+    ).toBeInTheDocument()
+    expect(document.querySelector('.ant-menu-item-selected')).toHaveTextContent(
+      'Playground'
+    )
+  })
 })

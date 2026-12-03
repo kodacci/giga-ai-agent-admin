@@ -8,6 +8,7 @@ import { BrandIcon } from './BrandIcon'
 const items: MenuProps['items'] = [
   { key: '/', label: 'Models' },
   { key: '/sources', label: 'Sources' },
+  { key: '/playground', label: 'Playground' },
 ]
 
 export const MainHeader: FC = (): ReactNode => {
