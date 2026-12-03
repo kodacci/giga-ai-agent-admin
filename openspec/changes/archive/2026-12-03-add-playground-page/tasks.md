@@ -83,11 +83,11 @@
 - [x] 5.1 Run the full local CI sequence (`/verify`: pretty, lint,
       typecheck, test, build). Verify: all steps pass and coverage meets
       the >=90% thresholds.
-- [ ] 5.2 Smoke-test the running app (`npm start`, test-env proxy): ask a
+- [x] 5.2 Smoke-test the running app (`npm start`, test-env proxy): ask a
       question with the knowledge-base switch off and on, create an
       embedding and copy its JSON. Verify: observed behavior matches the
       `ai-playground` scenarios.
-- [ ] 5.3 Commit the work on `feature/18-playground-page` and push; the
+- [x] 5.3 Commit the work on `feature/18-playground-page` and push; the
       user opens the PR to `main` (issue #18). Verify: Jenkins CI for the
       branch and PR succeeds (pretty -> lint -> typecheck -> test -> build).
 
