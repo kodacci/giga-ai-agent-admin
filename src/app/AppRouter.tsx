@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react'
 import { Route, Routes } from 'react-router'
-import { AppShell } from '@components/atoms/AppShell'
+import { AppShell } from '@components/templates/AppShell'
 import { ModelsPage } from '@components/pages/ModelsPage'
 import { SourcesPage } from '@components/pages/SourcesPage'
 import { PlaygroundPage } from '@components/pages/PlaygroundPage'

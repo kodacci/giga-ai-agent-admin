@@ -102,6 +102,14 @@
 - [x] 6.2 Re-run the full CI sequence (pretty, lint, typecheck, test,
       build). Verify: all pass with coverage thresholds met.
 
+## 7. Atomic Design placement (user correction)
+
+- [x] 7.1 Move `AppShell` from `atoms/` to `src/components/templates/`
+      (it composes the page skeleton: header + Outlet content + footer —
+      a template, not an atom); update `AppRouter` and internal imports.
+      Verify: typecheck, lint, and the full test suite pass from the new
+      location.
+
 ## Workflow follow-up
 
 - After the PR is merged and CI/CD (build + deploy to test) is green,
