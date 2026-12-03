@@ -39,8 +39,10 @@ See proposal.md - Why. Current state shaping the approach:
 
 ### D1: Card grid, not List
 
-antd `Card` in a responsive CSS grid (Tailwind, `auto-fill minmax(~320px,
-1fr)`). The Models page uses `List`, but sources carry rich content
+`SourceCard` lives in `src/components/molecules/` (Atomic Design: it
+composes atoms into a self-contained unit with its own state); the page in
+`src/components/pages/` composes it. antd `Card` in a responsive CSS grid
+(Tailwind, `auto-fill minmax(~320px, 1fr)`). The Models page uses `List`, but sources carry rich content
 (description + tags) and the request explicitly asks for cards. Title clamped
 to 2 lines, description to 3 (Typography ellipsis). All tags are shown,
 wrapping (no overflow chip — raised from 3 at the user's request during

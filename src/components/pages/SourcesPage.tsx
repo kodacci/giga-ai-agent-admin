@@ -3,7 +3,7 @@ import type { ChangeEvent, FC, ReactNode } from 'react'
 import { Alert, Button, Input, Select, Skeleton, Typography } from 'antd'
 import { useApi } from '@hooks/useApi'
 import { useApiQuery } from '@hooks/useApiQuery'
-import { SourceCard } from './SourceCard'
+import { SourceCard } from '@components/molecules/SourceCard'
 
 export const SourcesPage: FC = (): ReactNode => {
   const { data, isLoading, isError, refetch } = useApiQuery(

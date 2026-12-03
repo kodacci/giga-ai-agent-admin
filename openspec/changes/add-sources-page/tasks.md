@@ -103,6 +103,9 @@ RecalculateResponse>`, POST `/enqueue`) and `getRecalculationTask(taskId)`
       body, `mt-auto` action block) so buttons align across equal-height cards
       with varying tag counts. Verify: card test asserts the action sits in
       the bottom-pinned block; passes.
+- [x] 7.5 Place `SourceCard` in `src/components/molecules/` per Atomic
+      Design; page imports it via the `@components` alias. Verify: card and
+      page suites pass from the new location, lint/typecheck/build clean.
 
 ## Workflow follow-up
 

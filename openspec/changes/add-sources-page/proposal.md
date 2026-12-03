@@ -55,7 +55,8 @@ source when its content or the embedding model changes.
   `/api/v1/embeddings/recalculation` sit outside the existing
   `BASE_API_PATH = /api/v1/ai-agent`).
 - `src/hooks/`: new `useApiMutation` (first use of `MutationApiMethod`).
-- `src/components/pages/`: new `SourcesPage` (+ card component);
+- `src/components/pages/`: new `SourcesPage`;
+  `src/components/molecules/`: new `SourceCard` (Atomic Design);
   `src/components/atoms/MainHeader.tsx` and `src/app/AppRouter.tsx` gain the
   Sources entry/route.
 - Tests colocated per project convention; coverage thresholds unchanged
