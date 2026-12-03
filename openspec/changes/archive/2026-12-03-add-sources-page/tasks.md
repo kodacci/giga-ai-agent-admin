@@ -82,7 +82,7 @@ RecalculateResponse>`, POST `/enqueue`) and `getRecalculationTask(taskId)`
       Sources, search and clear, complete one recalculation end-to-end
       (confirm -> progress -> terminal state). Verify: observed behavior matches
       the `source-catalog` and `source-recalculation` scenarios.
-- [ ] 6.3 Push `feature/15-sources-page` and open a PR to `main` (issue
+- [x] 6.3 Push `feature/15-sources-page` and open a PR to `main` (issue
       #15). Verify: Jenkins CI build for the PR succeeds (pretty -> lint ->
       typecheck -> test -> build).
 

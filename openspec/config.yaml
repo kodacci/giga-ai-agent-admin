@@ -5,6 +5,9 @@ rules:
     - Every task must have business logic tests
     - Overall code coverage must be >=90%
 
+context: |
+  Use Atomic Design Methodology for components: https://atomicdesign.bradfrost.com/chapter-2/
+
 operations:
   apply:
     guidance:
