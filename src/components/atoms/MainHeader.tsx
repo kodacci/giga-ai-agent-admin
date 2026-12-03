@@ -28,6 +28,7 @@ export const MainHeader: FC = (): ReactNode => {
         selectedKeys={[location.pathname]}
         onClick={onClick}
         style={{ flex: 1, minWidth: 0 }}
+        theme="dark"
       />
     </Header>
   )
