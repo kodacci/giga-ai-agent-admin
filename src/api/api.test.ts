@@ -31,4 +31,13 @@ describe('api', () => {
       7,
     ])
   })
+
+  it('aggregates the ai-agent api into the agent api surface', () => {
+    const gigaApi = api(httpClient)
+
+    expect(gigaApi.askModel.mutationKey).toEqual(['ask-model'])
+    expect(gigaApi.askModel.mutationFn).toBeInstanceOf(Function)
+    expect(gigaApi.createEmbedding.mutationKey).toEqual(['create-embedding'])
+    expect(gigaApi.createEmbedding.mutationFn).toBeInstanceOf(Function)
+  })
 })

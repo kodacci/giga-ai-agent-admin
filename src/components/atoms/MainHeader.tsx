@@ -8,6 +8,7 @@ import { BrandIcon } from './BrandIcon'
 const items: MenuProps['items'] = [
   { key: '/', label: 'Models' },
   { key: '/sources', label: 'Sources' },
+  { key: '/playground', label: 'Playground' },
 ]
 
 export const MainHeader: FC = (): ReactNode => {
@@ -27,6 +28,7 @@ export const MainHeader: FC = (): ReactNode => {
         selectedKeys={[location.pathname]}
         onClick={onClick}
         style={{ flex: 1, minWidth: 0 }}
+        theme="dark"
       />
     </Header>
   )
