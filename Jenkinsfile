@@ -166,8 +166,9 @@ pipeline {
         stage('Build web server docker image') {
             steps {
                 script {
+                    def compatibleVersion = PROJECT_VERSION.replaceAll('\\+', '_')
                     WEB_SERVER_IMAGE_TAG = "pro.ra-tech/giga-ai-agent-admin/$DEPLOY_GIT_SCOPE/" +
-                            "web-server:${PROJECT_VERSION}"
+                            "web-server:${compatibleVersion}"
 
                     docker.withServer(DOCKER_HOST, 'jenkins-client-cert') {
                         println 'Building image with tag ' + WEB_SERVER_IMAGE_TAG
