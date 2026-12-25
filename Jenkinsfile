@@ -42,7 +42,7 @@ pipeline {
 
                         def shortCommit = sh(returnStdout: true, script: 'git rev-parse --short HEAD').trim()
 
-                        if (BRANCH_NAME.equals('main')) {
+                        if (BRANCH_NAME == 'main') {
                             PROJECT_VERSION = PROJECT_VERSION + "-rc+${currentBuild.number}.${shortCommit}"
                         } else if (!BRANCH_NAME.startsWith('release/')) {
                             PROJECT_VERSION = PROJECT_VERSION + "-alpha.${new Date().format('yyyyMMddHHmmss')}.${shortCommit}"
