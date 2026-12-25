@@ -17,7 +17,7 @@ def escapeMd(input, escapeChars) {
 }
 
 pipeline {
-    agent { label 'jenkins-agent1' }
+    agent { label 'k8s' }
 
     parameters {
         string(name: 'version', description: 'Application and helm chart version')
